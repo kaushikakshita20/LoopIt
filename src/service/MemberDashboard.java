@@ -52,6 +52,7 @@ public class MemberDashboard {
                         System.out.println("1. View All Resources");
                         System.out.println("2. View Available Resources");
                         System.out.println("3. View Free Resources");
+                        System.out.println("4. View Paid Resources");
                         System.out.println("0. Back to Dashboard");
 
                         System.out.print("Enter choice: ");
@@ -196,15 +197,7 @@ public class MemberDashboard {
 
 
                 case 4:
-                    System.out.println("\n--- BORROW RESOURCE ---");
-                    resourceService.viewResources();
-                    System.out.print("Enter Resource ID to borrow: ");
-                    try {
-                        int borrowId = Integer.parseInt(sc.nextLine());
-                        bookingService.requestBorrow(user, borrowId);
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid Resource ID!");
-                    }
+                    showPaidResources();
                     break;
                 case 5:
                     System.out.println("\n--- RETURN RESOURCE ---");
@@ -403,5 +396,51 @@ public class MemberDashboard {
         );
     }
 
+    private void showPaidResources() {
 
+        Collection<Resource> resources =
+                resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return;
+        }
+
+        System.out.println("\n--- PAID RESOURCES ---");
+
+        List<Resource> paidResources = resources.stream()
+
+                // Ignore null resources
+                .filter(resource -> resource != null)
+
+                // Select only PAID resources
+                .filter(resource ->
+                        resource.getBorrowingType() != null
+                                && resource.getBorrowingType()
+                                .equalsIgnoreCase("PAID")
+                )
+
+                // Sort by price per day
+                .sorted(Comparator.comparingDouble(
+                        Resource::getPricePerDay
+                ))
+
+                .collect(Collectors.toList());
+
+        if (paidResources.isEmpty()) {
+            System.out.println("No paid resources found.");
+            return;
+        }
+
+        paidResources.forEach(resource ->
+                System.out.println(
+                        "ID: " + resource.getResourceId()
+                                + " | Name: " + resource.getName()
+                                + " | Category: " + resource.getCategory()
+                                + " | Type: " + resource.getBorrowingType()
+                                + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                + " | Deposit: Rs. " + resource.getSecurityDeposit()
+                )
+        );
+    }
 }
