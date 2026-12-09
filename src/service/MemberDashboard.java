@@ -530,4 +530,26 @@ private void showCategoryWiseCount() {
         );
     }
 
+private void showAverageRentalPrice() {
+
+        Collection<Resource> resources = resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+
+        double averagePrice = resources.stream()
+                .filter(resource -> resource != null)
+                .filter(resource ->
+                        resource.getBorrowingType() != null
+                                && resource.getBorrowingType().equalsIgnoreCase("PAID"))
+                .mapToDouble(Resource::getPricePerDay)
+                .average()
+                .orElse(0.0);
+
+        System.out.println("\n--- AVERAGE RENTAL PRICE ---");
+        System.out.println("Average price per day: Rs. " + averagePrice);
+    }
+
 }
