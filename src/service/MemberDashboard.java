@@ -500,4 +500,34 @@ public class MemberDashboard {
         System.out.println("Total potential daily rental value: Rs. " + totalValue);
     }
 
+private void showCategoryWiseCount() {
+
+        Collection<Resource> resources = resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+
+        Map<String, Long> categoryCount = resources.stream()
+                .filter(resource -> resource != null)
+                .map(Resource::getCategory)
+                .filter(category -> category != null && !category.isBlank())
+                .map(String::trim)
+                .collect(Collectors.groupingBy(
+                        String::toUpperCase,
+                        Collectors.counting()
+                ));
+
+        if (categoryCount.isEmpty()) {
+            System.out.println("No categories found.");
+            return;
+        }
+
+        System.out.println("\n--- CATEGORY-WISE RESOURCE COUNT ---");
+        categoryCount.forEach((category, count) ->
+                System.out.println(category + " : " + count)
+        );
+    }
+
 }
