@@ -500,7 +500,7 @@ public class MemberDashboard {
         System.out.println("Total potential daily rental value: Rs. " + totalValue);
     }
 
-private void showCategoryWiseCount() {
+    private void showCategoryWiseCount() {
 
         Collection<Resource> resources = resourceService.getAllResources();
 
@@ -530,7 +530,7 @@ private void showCategoryWiseCount() {
         );
     }
 
-private void showAverageRentalPrice() {
+    private void showAverageRentalPrice() {
 
         Collection<Resource> resources = resourceService.getAllResources();
 
@@ -550,6 +550,26 @@ private void showAverageRentalPrice() {
 
         System.out.println("\n--- AVERAGE RENTAL PRICE ---");
         System.out.println("Average price per day: Rs. " + averagePrice);
+    }
+
+    private void checkResourceAvailability() {
+
+        Collection<Resource> resources = resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+
+        boolean available = resources.stream()
+                .filter(resource -> resource != null)
+                .anyMatch(Resource::isAvailable);
+
+        if (available) {
+            System.out.println("Yes! Resources are available for borrowing.");
+        } else {
+            System.out.println("Currently, no resources are available.");
+        }
     }
 
 }
