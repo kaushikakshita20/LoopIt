@@ -55,6 +55,8 @@ public class MemberDashboard {
                         System.out.println("4. View Paid Resources");
                         System.out.println("5. View Unique Categories");
                         System.out.println("6. Top 5 Cheapest Available Resources");
+                        System.out.println("7. View All Resource Names");
+                        System.out.println("8. View Total Potential Daily Rental Value");
                         System.out.println("0. Back to Dashboard");
 
                         System.out.print("Enter choice: ");
@@ -196,8 +198,6 @@ public class MemberDashboard {
 
                     break;
                 }
-
-
                 case 4:
                     showPaidResources();
                     break;
@@ -207,76 +207,9 @@ public class MemberDashboard {
                 case 6:
                     showTopFiveResources();
                     break;
-
-
                 case 7:
-
-                    System.out.println("\n--- SORT RESOURCES ---");
-                    System.out.println("1. Sort by Name");
-                    System.out.println("2. Sort by Category");
-                    System.out.println("3. Sort by Name (Descending)");
-                    System.out.println("4. Sort by ID");
-                    System.out.print("Enter sorting choice: ");
-
-                    try {
-                        int sortChoice = Integer.parseInt(sc.nextLine());
-
-                        if (sortChoice < 1 || sortChoice > 4) {
-                            System.out.println("Invalid sorting choice!");
-                            break;
-                        }
-
-                        Comparator<Resource> comparator;
-
-                        switch (sortChoice) {
-
-                            case 1:
-                                comparator = Comparator.comparing(
-                                        Resource::getName,
-                                        String.CASE_INSENSITIVE_ORDER
-                                );
-                                break;
-
-                            case 2:
-                                comparator = Comparator.comparing(
-                                        Resource::getCategory,
-                                        String.CASE_INSENSITIVE_ORDER
-                                );
-                                break;
-
-                            case 3:
-                                comparator = Comparator.comparing(
-                                        Resource::getName,
-                                        String.CASE_INSENSITIVE_ORDER
-                                ).reversed();
-                                break;
-
-                            default:
-                                comparator = Comparator.comparingInt(
-                                        Resource::getResourceId
-                                );
-                        }
-
-                        Collection<Resource> allResources =
-                                resourceService.getAllResources();
-
-                        allResources.stream()
-                                .sorted(comparator)
-                                .forEach(resource -> System.out.println(
-                                        "ID: " + resource.getResourceId()
-                                                + " | Name: " + resource.getName()
-                                                + " | Category: " + resource.getCategory()
-                                                + " | Type: " + resource.getBorrowingType()
-                                                + " | Price/Day: Rs. " + resource.getPricePerDay()
-                                                + " | Deposit: Rs. " + resource.getSecurityDeposit()
-                                ));
-
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid number!");
-                    }
-
+                    showResourceNames();
                     break;
-
                 case 8:
                     System.out.println("\n---MY EARNINGS REPORT---");
                     reportManager.generateEarningsReport(
@@ -503,6 +436,34 @@ public class MemberDashboard {
                                 + " | Type: " + resource.getBorrowingType()
                 )
         );
+    }
+    private void showResourceNames() {
+
+        Collection<Resource> resources = resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+
+        List<String> resourceNames = resources.stream()
+                .filter(resource -> resource != null)
+                .map(Resource::getName)
+                .filter(name -> name != null && !name.isBlank())
+                .map(String::trim)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.toList());
+
+        if (resourceNames.isEmpty()) {
+            System.out.println("No resource names found.");
+            return;
+        }
+
+        System.out.println("\n--- RESOURCE NAMES ---");
+
+        resourceNames.forEach(System.out::println);
+
+        System.out.println("Total resources: " + resourceNames.size());
     }
 
 }
