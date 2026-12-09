@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 public class MemberDashboard {
@@ -542,17 +543,21 @@ public class MemberDashboard {
             return;
         }
 
-        double averagePrice = resources.stream()
+        OptionalDouble averagePrice = resources.stream()
                 .filter(resource -> resource != null)
                 .filter(resource ->
                         resource.getBorrowingType() != null
                                 && resource.getBorrowingType().equalsIgnoreCase("PAID"))
                 .mapToDouble(Resource::getPricePerDay)
-                .average()
-                .orElse(0.0);
+                .average();
+
+        if (averagePrice.isEmpty()) {
+            System.out.println("No paid resources found.");
+            return;
+        }
 
         System.out.println("\n--- AVERAGE RENTAL PRICE ---");
-        System.out.println("Average price per day: Rs. " + averagePrice);
+        System.out.println("Average price per day: Rs. " + averagePrice.getAsDouble());
     }
 
     private void checkResourceAvailability() {
