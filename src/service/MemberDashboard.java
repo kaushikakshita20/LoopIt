@@ -6,6 +6,9 @@ import model.Resource;
 import java.util.List;
 import java.util.Scanner;
 import threading.ReportManager;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 public class MemberDashboard {
     private ResourceService resourceService;
     private BookingService bookingService;
@@ -42,36 +45,50 @@ public class MemberDashboard {
             }
             switch (choice) {
                 case 1:
-                    resourceService.viewResources();
-                    break;
-                case 2:
-                    System.out.print("Enter resource name/category/keyword: ");
-                    String keyword = sc.nextLine();
-                    List<Resource> results = resourceService.searchResource(keyword);
-                    if (results.isEmpty()) {
-                        System.out.println("No matching resources found.");
-                    } else {
-                        for (Resource resource : results) {
-                            System.out.println(
+                    Collection<Resource> resources = resourceService.getAllResources();
+                    if (resources.isEmpty()) {
+                        System.out.println("No resources available.");
+                        break;
+                    }
+                    resources.stream().sorted(Comparator.comparing(
+                                    Resource::getName,
+                                    String.CASE_INSENSITIVE_ORDER
+                            )).forEach(resource -> System.out.println(
                                     "ID: " + resource.getResourceId()
                                             + " | Name: " + resource.getName()
                                             + " | Category: " + resource.getCategory()
                                             + " | Type: " + resource.getBorrowingType()
                                             + " | Price/Day: Rs. " + resource.getPricePerDay()
                                             + " | Deposit: Rs. " + resource.getSecurityDeposit()
-                            );
-                        }
-
+                            ));
+                    break;
+                case 2:
+                    System.out.print("Enter resource name/category/keyword: ");
+                    String keyword = sc.nextLine();
+                    List<Resource> results = resourceService.searchResource(keyword);
+                    List<Resource> filteredResults = results.stream().filter(resource -> resource != null)
+                            .sorted(Comparator.comparing(
+                                    Resource::getName,
+                                    String.CASE_INSENSITIVE_ORDER
+                            ))
+                            .collect(Collectors.toList());
+                    if (filteredResults.isEmpty()) {
+                        System.out.println("No matching resources found.");
+                    } else {
+                        filteredResults.forEach(resource -> System.out.println(
+                                "ID: " + resource.getResourceId()
+                                        + " | Name: " + resource.getName()
+                                        + " | Category: " + resource.getCategory()
+                                        + " | Type: " + resource.getBorrowingType()
+                                        + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                        + " | Deposit: Rs. " + resource.getSecurityDeposit()
+                        ));
                     }
                     break;
-
                 case 3: {
-
                     System.out.println("\n--- LEND A RESOURCE ---");
-
                     System.out.print("Enter resource name: ");
                     String name = sc.nextLine();
-
                     System.out.print("Enter category: ");
                     String category = sc.nextLine();
 
@@ -173,54 +190,74 @@ public class MemberDashboard {
                 case 6:
                     bookingService.viewBorrowingHistory(user);
                     break;
+
+
                 case 7:
+
                     System.out.println("\n--- SORT RESOURCES ---");
                     System.out.println("1. Sort by Name");
                     System.out.println("2. Sort by Category");
                     System.out.println("3. Sort by Name (Descending)");
                     System.out.println("4. Sort by ID");
                     System.out.print("Enter sorting choice: ");
-                    int sortChoice;
+
                     try {
-                        sortChoice = Integer.parseInt(sc.nextLine());
-                    } catch (NumberFormatException e) {
-                        System.out.println("Invalid choice!");
-                        break;
-                    }
-                    List<Resource> sortedResources = null;
-                    switch (sortChoice) {
-                        case 1:
-                            sortedResources = resourceService.sortResourcesByName();
-                            break;
-                        case 2:
-                            sortedResources = resourceService.sortResourcesByCategory();
-                            break;
-                        case 3:
-                            sortedResources = resourceService.sortResourcesByNameDescending();
-                            break;
-                        case 4:
-                            sortedResources = resourceService.sortResourcesById();
-                            break;
-                        default:
+                        int sortChoice = Integer.parseInt(sc.nextLine());
+
+                        if (sortChoice < 1 || sortChoice > 4) {
                             System.out.println("Invalid sorting choice!");
-                    }
-                    if (sortedResources != null) {
-
-                        if (sortedResources.isEmpty()) {
-                            System.out.println("No resources available to sort.");
+                            break;
                         }
 
-                        for (Resource r : sortedResources) {
-                            System.out.println(
-                                    "ID: " + r.getResourceId()
-                                            + " | Name: " + r.getName()
-                                            + " | Category: " + r.getCategory()
-                                            + " | Type: " + r.getBorrowingType()
-                                            + " | Price/Day: Rs. " + r.getPricePerDay()
-                                            + " | Deposit: Rs. " + r.getSecurityDeposit()
-                            );
+                        Comparator<Resource> comparator;
+
+                        switch (sortChoice) {
+
+                            case 1:
+                                comparator = Comparator.comparing(
+                                        Resource::getName,
+                                        String.CASE_INSENSITIVE_ORDER
+                                );
+                                break;
+
+                            case 2:
+                                comparator = Comparator.comparing(
+                                        Resource::getCategory,
+                                        String.CASE_INSENSITIVE_ORDER
+                                );
+                                break;
+
+                            case 3:
+                                comparator = Comparator.comparing(
+                                        Resource::getName,
+                                        String.CASE_INSENSITIVE_ORDER
+                                ).reversed();
+                                break;
+
+                            default:
+                                comparator = Comparator.comparingInt(
+                                        Resource::getResourceId
+                                );
                         }
+
+                        Collection<Resource> allResources =
+                                resourceService.getAllResources();
+
+                        allResources.stream()
+                                .sorted(comparator)
+                                .forEach(resource -> System.out.println(
+                                        "ID: " + resource.getResourceId()
+                                                + " | Name: " + resource.getName()
+                                                + " | Category: " + resource.getCategory()
+                                                + " | Type: " + resource.getBorrowingType()
+                                                + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                                + " | Deposit: Rs. " + resource.getSecurityDeposit()
+                                ));
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid number!");
                     }
+
                     break;
 
                 case 8:
