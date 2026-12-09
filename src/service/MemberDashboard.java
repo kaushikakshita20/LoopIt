@@ -211,11 +211,7 @@ public class MemberDashboard {
                     showResourceNames();
                     break;
                 case 8:
-                    System.out.println("\n---MY EARNINGS REPORT---");
-                    reportManager.generateEarningsReport(
-                            user,
-                            bookingService.getAllBookings()
-                    );
+                    showTotalPotentialRentalValue();
                     break;
                 case 9:
                     System.out.println("Logged out successfully!");
@@ -464,6 +460,28 @@ public class MemberDashboard {
         resourceNames.forEach(System.out::println);
 
         System.out.println("Total resources: " + resourceNames.size());
+    }
+
+    private void showTotalPotentialRentalValue() {
+
+        Collection<Resource> resources = resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+
+        double totalValue = resources.stream()
+                .filter(resource -> resource != null)
+                .filter(Resource::isAvailable)
+                .filter(resource ->
+                        resource.getBorrowingType() != null
+                                && resource.getBorrowingType().equalsIgnoreCase("PAID"))
+                .map(Resource::getPricePerDay)
+                .reduce(0.0, Double::sum);
+
+        System.out.println("\n--- POTENTIAL DAILY RENTAL VALUE ---");
+        System.out.println("Total potential daily rental value: Rs. " + totalValue);
     }
 
 }
