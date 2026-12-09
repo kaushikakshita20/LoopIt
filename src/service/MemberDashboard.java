@@ -275,4 +275,51 @@ public class MemberDashboard {
             }
         }
     }
+
+    private void showAvailableResources() {
+
+        Collection<Resource> resources =
+                resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return;
+        }
+
+        System.out.println("\n--- AVAILABLE RESOURCES ---");
+
+        List<Resource> availableResources = resources.stream()
+
+                // Keep only available resources
+                .filter(resource -> resource != null)
+                .filter(Resource::isAvailable)
+
+                // Sort resources alphabetically
+                .sorted(Comparator.comparing(
+                        Resource::getName,
+                        Comparator.nullsLast(
+                                String.CASE_INSENSITIVE_ORDER
+                        )
+                ))
+
+                .collect(Collectors.toList());
+
+        if (availableResources.isEmpty()) {
+            System.out.println("No available resources found.");
+            return;
+        }
+
+        // Display resources
+        availableResources.forEach(resource ->
+                System.out.println(
+                        "ID: " + resource.getResourceId()
+                                + " | Name: " + resource.getName()
+                                + " | Category: " + resource.getCategory()
+                                + " | Type: " + resource.getBorrowingType()
+                                + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                + " | Deposit: Rs. " + resource.getSecurityDeposit()
+                )
+        );
+    }
+
 }
