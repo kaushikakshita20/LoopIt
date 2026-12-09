@@ -8,6 +8,7 @@ import java.util.Scanner;
 import threading.ReportManager;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Map;
 import java.util.stream.Collectors;
 public class MemberDashboard {
     private ResourceService resourceService;
@@ -57,6 +58,9 @@ public class MemberDashboard {
                         System.out.println("6. Top 5 Cheapest Available Resources");
                         System.out.println("7. View All Resource Names");
                         System.out.println("8. View Total Potential Daily Rental Value");
+                        System.out.println("9. View Resources Category-wise");
+                        System.out.println("10. View Average Rental Price");
+                        System.out.println("11. Check Resource Availability");
                         System.out.println("0. Back to Dashboard");
 
                         System.out.print("Enter choice: ");
@@ -82,6 +86,18 @@ public class MemberDashboard {
 
                             case 3:
                                 showFreeResources();
+                                break;
+
+                            case 9:
+                                showCategoryWiseCount();
+                                break;
+
+                            case 10:
+                                showAverageRentalPrice();
+                                break;
+
+                            case 11:
+                                checkResourceAvailability();
                                 break;
 
                             case 0:
