@@ -54,6 +54,7 @@ public class MemberDashboard {
                         System.out.println("3. View Free Resources");
                         System.out.println("4. View Paid Resources");
                         System.out.println("5. View Unique Categories");
+                        System.out.println("6. Top 5 Cheapest Available Resources");
                         System.out.println("0. Back to Dashboard");
 
                         System.out.print("Enter choice: ");
@@ -204,7 +205,7 @@ public class MemberDashboard {
                     showDistinctCategories();
                     break;
                 case 6:
-                    bookingService.viewBorrowingHistory(user);
+                    showTopFiveResources();
                     break;
 
 
@@ -471,6 +472,37 @@ public class MemberDashboard {
         }
         categories.forEach(System.out::println);
         System.out.println("Total unique categories: " + categories.size());
+    }
+    private void showTopFiveResources() {
+        Collection<Resource> resources = resourceService.getAllResources();
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources found.");
+            return;
+        }
+        List<Resource> topFive = resources.stream()
+                .filter(resource -> resource != null)
+                .filter(Resource::isAvailable)
+                .sorted(
+                        Comparator.comparingDouble(Resource::getPricePerDay)
+                                .thenComparing(
+                                        Resource::getName,
+                                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
+                                )
+                )
+                .limit(5).collect(Collectors.toList());
+        if (topFive.isEmpty()) {
+            System.out.println("No available resources found.");
+            return;
+        }
+        System.out.println("\n--- TOP 5 CHEAPEST AVAILABLE RESOURCES ---");
+        topFive.forEach(resource ->
+                System.out.println(
+                        "ID: " + resource.getResourceId()
+                                + " | Name: " + resource.getName()
+                                + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                + " | Type: " + resource.getBorrowingType()
+                )
+        );
     }
 
 }
