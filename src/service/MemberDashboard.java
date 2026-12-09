@@ -45,22 +45,52 @@ public class MemberDashboard {
             }
             switch (choice) {
                 case 1:
-                    Collection<Resource> resources = resourceService.getAllResources();
-                    if (resources.isEmpty()) {
-                        System.out.println("No resources available.");
-                        break;
+
+                    while (true) {
+
+                        System.out.println("\n--- BROWSE RESOURCES ---");
+                        System.out.println("1. View All Resources");
+                        System.out.println("2. View Available Resources");
+                        System.out.println("3. View Free Resources");
+                        System.out.println("0. Back to Dashboard");
+
+                        System.out.print("Enter choice: ");
+
+                        int browseChoice;
+
+                        try {
+                            browseChoice = Integer.parseInt(sc.nextLine());
+                        } catch (NumberFormatException e) {
+                            System.out.println("Enter a valid number!");
+                            continue;
+                        }
+
+                        switch (browseChoice) {
+
+                            case 1:
+                                resourceService.viewResources();
+                                break;
+
+                            case 2:
+                                showAvailableResources();
+                                break;
+
+                            case 3:
+                                showFreeResources();
+                                break;
+
+                            case 0:
+                                break;
+
+                            default:
+                                System.out.println("Invalid choice!");
+                        }
+
+                        if (browseChoice == 0) {
+                            break;
+                        }
                     }
-                    resources.stream().sorted(Comparator.comparing(
-                                    Resource::getName,
-                                    String.CASE_INSENSITIVE_ORDER
-                            )).forEach(resource -> System.out.println(
-                                    "ID: " + resource.getResourceId()
-                                            + " | Name: " + resource.getName()
-                                            + " | Category: " + resource.getCategory()
-                                            + " | Type: " + resource.getBorrowingType()
-                                            + " | Price/Day: Rs. " + resource.getPricePerDay()
-                                            + " | Deposit: Rs. " + resource.getSecurityDeposit()
-                            ));
+
                     break;
                 case 2:
                     System.out.print("Enter resource name/category/keyword: ");
@@ -321,5 +351,57 @@ public class MemberDashboard {
                 )
         );
     }
+
+    private void showFreeResources() {
+
+        Collection<Resource> resources =
+                resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return;
+        }
+
+        System.out.println("\n--- FREE RESOURCES ---");
+
+        List<Resource> freeResources = resources.stream()
+
+                // Ignore null resources
+                .filter(resource -> resource != null)
+
+                // Keep only FREE resources
+                .filter(resource ->
+                        resource.getBorrowingType() != null
+                                && resource.getBorrowingType()
+                                .equalsIgnoreCase("FREE")
+                )
+
+                // Sort alphabetically
+                .sorted(Comparator.comparing(
+                        Resource::getName,
+                        Comparator.nullsLast(
+                                String.CASE_INSENSITIVE_ORDER
+                        )
+                ))
+
+                .collect(Collectors.toList());
+
+        if (freeResources.isEmpty()) {
+            System.out.println("No free resources found.");
+            return;
+        }
+
+        freeResources.forEach(resource ->
+                System.out.println(
+                        "ID: " + resource.getResourceId()
+                                + " | Name: " + resource.getName()
+                                + " | Category: " + resource.getCategory()
+                                + " | Type: " + resource.getBorrowingType()
+                                + " | Price/Day: Rs. " + resource.getPricePerDay()
+                                + " | Deposit: Rs. " + resource.getSecurityDeposit()
+                )
+        );
+    }
+
 
 }
