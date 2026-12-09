@@ -53,6 +53,7 @@ public class MemberDashboard {
                         System.out.println("2. View Available Resources");
                         System.out.println("3. View Free Resources");
                         System.out.println("4. View Paid Resources");
+                        System.out.println("5. View Unique Categories");
                         System.out.println("0. Back to Dashboard");
 
                         System.out.print("Enter choice: ");
@@ -200,15 +201,7 @@ public class MemberDashboard {
                     showPaidResources();
                     break;
                 case 5:
-                    System.out.println("\n--- RETURN RESOURCE ---");
-                    bookingService.viewActiveBookings(user);
-                    System.out.print("Enter Booking ID to return: ");
-                    try {
-                        int bookingId = Integer.parseInt(sc.nextLine());
-                        bookingService.returnResource(bookingId, user);
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter a valid Booking ID!");
-                    }
+                    showDistinctCategories();
                     break;
                 case 6:
                     bookingService.viewBorrowingHistory(user);
@@ -443,4 +436,41 @@ public class MemberDashboard {
                 )
         );
     }
+
+    private void showDistinctCategories() {
+
+        Collection<Resource> resources =
+                resourceService.getAllResources();
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return;
+        }
+
+        System.out.println("\n--- UNIQUE RESOURCE CATEGORIES ---");
+
+        List<String> categories = resources.stream()
+
+                // Ignore null resources
+                .filter(resource -> resource != null)
+
+                // Extract category from each Resource object
+                .map(Resource::getCategory)
+
+                // Ignore null and blank categories
+                .filter(category -> category != null && !category.isBlank())
+
+                // Remove duplicate categories
+                .map(String::trim).distinct()
+
+                // Sort alphabetically
+                .sorted(String.CASE_INSENSITIVE_ORDER).collect(Collectors.toList());
+        if (categories.isEmpty()) {
+            System.out.println("No categories found.");
+            return;
+        }
+        categories.forEach(System.out::println);
+        System.out.println("Total unique categories: " + categories.size());
+    }
+
 }
