@@ -24,4 +24,9 @@ public class CollectionManager<T> {
             System.out.println(item);
         }
     }
+    public static <E extends Comparable<E>> List<E> sortItems(List<E> items) {
+        List<E> sortedItems = new ArrayList<>(items);
+        sortedItems.sort(null);
+        return sortedItems;
+    }
 }
