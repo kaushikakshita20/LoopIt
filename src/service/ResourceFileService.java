@@ -76,6 +76,7 @@ public class ResourceFileService {
     }
 
 
+
     public List<Resource> importResources() {
 
         List<Resource> resources = new ArrayList<>();
@@ -89,30 +90,31 @@ public class ResourceFileService {
             while ((line = reader.readLine()) != null) {
 
                 try {
-                    String[] data = line.split(",", -1);
+                    List<String> data = parseCsvLine(line);
 
-                    if (data.length != 9) {
+                    if (data.size() != 9) {
                         System.out.println("Invalid row skipped.");
                         continue;
                     }
 
-                    int id = Integer.parseInt(data[0].trim());
-                    String name = data[1].trim();
-                    String category = data[2].trim();
-                    String description = data[3].trim();
-                    int ownerId = Integer.parseInt(data[4].trim());
+                    int id = Integer.parseInt(data.get(0).trim());
+                    String name = data.get(1).trim();
+                    String category = data.get(2).trim();
+                    String description = data.get(3).trim();
+                    int ownerId = Integer.parseInt(data.get(4).trim());
+                    String availableValue = data.get(5).trim();
                     boolean available =
-                            Boolean.parseBoolean(data[5].trim());
-                    String borrowingType = data[6].trim();
+                            Boolean.parseBoolean(availableValue);
+                    String borrowingType = data.get(6).trim();
                     double pricePerDay =
-                            Double.parseDouble(data[7].trim());
+                            Double.parseDouble(data.get(7).trim());
                     double securityDeposit =
-                            Double.parseDouble(data[8].trim());
+                            Double.parseDouble(data.get(8).trim());
 
                     if (id <= 0 || ownerId <= 0
                             || name.isEmpty() || category.isEmpty()
-                            || (!data[5].trim().equalsIgnoreCase("true")
-                            && !data[5].trim().equalsIgnoreCase("false"))) {
+                            || (!availableValue.equalsIgnoreCase("true")
+                            && !availableValue.equalsIgnoreCase("false"))) {
 
                         System.out.println("Invalid resource skipped.");
                         continue;
@@ -145,6 +147,7 @@ public class ResourceFileService {
         return resources;
     }
 
+
     public void createBackup() {
 
         String backupFile = "data/resources_backup.csv";
@@ -163,6 +166,44 @@ public class ResourceFileService {
         } catch (IOException e) {
             System.out.println("Error creating backup: " + e.getMessage());
         }
+    }
+
+    private List<String> parseCsvLine(String line) {
+
+        List<String> values = new ArrayList<>();
+        StringBuilder value = new StringBuilder();
+        boolean insideQuotes = false;
+
+        for (int i = 0; i < line.length(); i++) {
+
+            char ch = line.charAt(i);
+
+            if (ch == '"') {
+
+                if (insideQuotes
+                        && i + 1 < line.length()
+                        && line.charAt(i + 1) == '"') {
+
+                    value.append('"');
+                    i++;
+
+                } else {
+                    insideQuotes = !insideQuotes;
+                }
+
+            } else if (ch == ',' && !insideQuotes) {
+
+                values.add(value.toString());
+                value.setLength(0);
+
+            } else {
+                value.append(ch);
+            }
+        }
+
+        values.add(value.toString());
+
+        return values;
     }
 
     private String escapeCsv(String value) {
