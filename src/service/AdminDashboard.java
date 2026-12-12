@@ -6,14 +6,21 @@ import model.User;
 import model.Resource;
 import java.util.Scanner;
 import java.util.List;
+import service.ResourceFileService;
 public class AdminDashboard {
     private ResourceService resourceService;
     private BookingService bookingService;
     private UserService userService;
-    public AdminDashboard(ResourceService resourceService, BookingService bookingService, UserService userService) {
+    private ResourceFileService resourceFileService;
+    public AdminDashboard(ResourceService resourceService,
+                          BookingService bookingService,
+                          UserService userService,
+                          ResourceFileService resourceFileService) {
+
         this.resourceService = resourceService;
         this.bookingService = bookingService;
         this.userService = userService;
+        this.resourceFileService = resourceFileService;
     }
     public void showDashboard(User user, Scanner sc) {
         while (true) {
@@ -32,6 +39,8 @@ public class AdminDashboard {
             System.out.println("7. Manage Users");
             System.out.println("8. Generate Reports");
             System.out.println("9. Logout");
+            System.out.println("10. Export Resources to CSV");
+            System.out.println("11. Create Resources Backup");
             System.out.println("================================");
             System.out.print("Enter your choice: ");
             int choice;
@@ -228,10 +237,23 @@ public class AdminDashboard {
                     System.out.println("Returned Bookings: " + bookingService.getReturnedBookingCount());
                     System.out.println("Overdue Bookings: " + bookingService.getOverdueBookingCount());
                     System.out.println("====================================");
+
+
                     break;
                 case 9:
                     System.out.println("Admin logged out successfully!");
                     return;
+                case 10:
+                    System.out.println("\n--- EXPORT RESOURCES ---");
+                    resourceFileService.exportResources(
+                            resourceService.getAllResources()
+                    );
+                    break;
+
+                case 11:
+                    System.out.println("\n--- CREATE RESOURCES BACKUP ---");
+                    resourceFileService.createBackup();
+                    break;
                 default:
                     System.out.println("Invalid choice!");
             }

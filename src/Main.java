@@ -6,6 +6,7 @@ import service.UserService;
 import service.MemberDashboard;
 import service.AdminDashboard;
 import service.ResourceService;
+import service.ResourceFileService;
 import service.BookingService;
 import service.WaitlistService;
 public class Main {
@@ -13,6 +14,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         UserService userService = new UserService();
         ResourceService resourceService = new ResourceService();
+        ResourceFileService resourceFileService = new ResourceFileService();
         WaitlistService waitlistService = new WaitlistService();
         BookingService bookingService = new BookingService(resourceService, waitlistService);
         while (true) {
@@ -53,7 +55,12 @@ public class Main {
                     User loggedInUser = userService.login(loginEmail, loginPassword);
                     if (loggedInUser != null) {
                         if (loggedInUser.getRole() == Role.ADMIN) {
-                            AdminDashboard dashboard = new AdminDashboard(resourceService, bookingService, userService);
+                            AdminDashboard dashboard = new AdminDashboard(
+                                    resourceService,
+                                    bookingService,
+                                    userService,
+                                    resourceFileService
+                            );
                             dashboard.showDashboard(loggedInUser, sc);
                         } else {
                             MemberDashboard dashboard = new MemberDashboard(resourceService, bookingService);
