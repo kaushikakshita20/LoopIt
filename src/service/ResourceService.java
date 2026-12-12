@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Collection;
 import utility.CollectionManager;
 
+import service.ResourceFileService;
+
 public class ResourceService {
 
     // MySQL AUTO_INCREMENT generates IDs
