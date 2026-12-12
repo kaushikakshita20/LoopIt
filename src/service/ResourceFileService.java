@@ -1,11 +1,17 @@
-
+//Ishita
 package service;
 
 import model.Resource;
 import java.io.File;
 import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ResourceFileService {
 
@@ -14,25 +20,20 @@ public class ResourceFileService {
 
     public void exportResources(Collection<Resource> resources) {
 
-
         File folder = new File("data");
 
         if (!folder.exists()) {
             folder.mkdirs();
         }
 
-
         try (FileWriter writer = new FileWriter(FILE_PATH)) {
 
-
             writer.write("ID,Name,Category,Description,OwnerID,Available,BorrowingType,PricePerDay,SecurityDeposit\n");
-
 
             if (resources == null || resources.isEmpty()) {
                 System.out.println("No resources found to export.");
                 return;
             }
-
 
             for (Resource r : resources) {
 
@@ -57,6 +58,112 @@ public class ResourceFileService {
         }
     }
 
+
+    public void readExportedResources() {
+
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(FILE_PATH))) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
+    }
+
+
+    public List<Resource> importResources() {
+
+        List<Resource> resources = new ArrayList<>();
+
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(FILE_PATH))) {
+
+            String line;
+            reader.readLine(); // Skip header
+
+            while ((line = reader.readLine()) != null) {
+
+                try {
+                    String[] data = line.split(",", -1);
+
+                    if (data.length != 9) {
+                        System.out.println("Invalid row skipped.");
+                        continue;
+                    }
+
+                    int id = Integer.parseInt(data[0].trim());
+                    String name = data[1].trim();
+                    String category = data[2].trim();
+                    String description = data[3].trim();
+                    int ownerId = Integer.parseInt(data[4].trim());
+                    boolean available =
+                            Boolean.parseBoolean(data[5].trim());
+                    String borrowingType = data[6].trim();
+                    double pricePerDay =
+                            Double.parseDouble(data[7].trim());
+                    double securityDeposit =
+                            Double.parseDouble(data[8].trim());
+
+                    if (id <= 0 || ownerId <= 0
+                            || name.isEmpty() || category.isEmpty()
+                            || (!data[5].trim().equalsIgnoreCase("true")
+                            && !data[5].trim().equalsIgnoreCase("false"))) {
+
+                        System.out.println("Invalid resource skipped.");
+                        continue;
+                    }
+
+                    Resource resource = new Resource(
+                            id, name, category, description,
+                            ownerId, available, borrowingType,
+                            pricePerDay, securityDeposit
+                    );
+
+                    if (!resource.isValidPricing()) {
+                        System.out.println("Invalid pricing skipped.");
+                        continue;
+                    }
+
+                    resources.add(resource);
+
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid number. Row skipped.");
+                }
+            }
+
+            System.out.println("Imported resources: " + resources.size());
+
+        } catch (IOException e) {
+            System.out.println("Import error: " + e.getMessage());
+        }
+
+        return resources;
+    }
+
+    public void createBackup() {
+
+        String backupFile = "data/resources_backup.csv";
+
+        try (FileInputStream input = new FileInputStream(FILE_PATH);
+             FileOutputStream output = new FileOutputStream(backupFile)) {
+
+            int data;
+
+            while ((data = input.read()) != -1) {
+                output.write(data);
+            }
+
+            System.out.println("Backup created successfully!");
+
+        } catch (IOException e) {
+            System.out.println("Error creating backup: " + e.getMessage());
+        }
+    }
 
     private String escapeCsv(String value) {
 
