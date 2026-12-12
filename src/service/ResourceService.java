@@ -16,6 +16,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collection;
+import utility.CollectionManager;
 
 public class ResourceService {
 
@@ -472,5 +473,9 @@ public class ResourceService {
                         + " | Price/Day: Rs. " + resource.getPricePerDay()
                         + " | Deposit: Rs. " + resource.getSecurityDeposit()
         );
+    }
+    // Display resources using generic collection manager
+    public void displayResources(List<Resource> resources) {
+        CollectionManager.displayItems(resources);
     }
 }

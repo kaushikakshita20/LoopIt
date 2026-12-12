@@ -38,11 +38,16 @@ public class Main {
                     String name = sc.nextLine();
                     System.out.print("Enter email: ");
                     String email = sc.nextLine();
+                    System.out.print("Enter phone number: ");
+                    String phone = sc.nextLine();
+                    System.out.print("Enter address: ");
+                    String address = sc.nextLine();
                     System.out.print("Create password: ");
                     String password = sc.nextLine();
                     System.out.print("Confirm password: ");
                     String confirmPassword = sc.nextLine();
-                    userService.register(name, email, password, confirmPassword);
+                    userService.register(name, email, phone, address,
+                            password, confirmPassword);
                     break;
                 case 2:
                     System.out.println("\n------ LOGIN ------");

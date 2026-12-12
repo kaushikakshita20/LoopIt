@@ -67,11 +67,14 @@ public class UserService {
 
     // ================= REGISTER =================
 
+
     public boolean register(String name, String email,
+                            String phone, String address,
                             String password, String confirmPassword) {
 
-        if (name == null || email == null ||
-                password == null || confirmPassword == null) {
+        if (name == null || email == null || phone == null ||
+                address == null || password == null ||
+                confirmPassword == null) {
 
             System.out.println("All fields are required!");
             return false;
@@ -79,9 +82,12 @@ public class UserService {
 
         name = name.trim();
         email = email.trim().toLowerCase(Locale.ROOT);
+        phone = phone.trim();
+        address = address.trim();
 
-        if (name.isBlank() || email.isBlank() ||
-                password.isBlank() || confirmPassword.isBlank()) {
+        if (name.isBlank() || email.isBlank() || phone.isBlank() ||
+                address.isBlank() || password.isBlank() ||
+                confirmPassword.isBlank()) {
 
             System.out.println("All fields are required!");
             return false;
@@ -91,6 +97,12 @@ public class UserService {
                 "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
             System.out.println("Invalid email!");
+            return false;
+        }
+
+        if (!phone.matches("^\\+?[0-9]{10,15}$")) {
+
+            System.out.println("Invalid phone number!");
             return false;
         }
 
@@ -104,8 +116,8 @@ public class UserService {
                 "SELECT user_id FROM users WHERE email = ?";
 
         String insertQuery =
-                "INSERT INTO users (name, email, password, role) " +
-                        "VALUES (?, ?, ?, ?)";
+                "INSERT INTO users (name, email, phone, address, password, role) " +
+                        "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement checkPs =
@@ -116,7 +128,6 @@ public class UserService {
             try (ResultSet rs = checkPs.executeQuery()) {
 
                 if (rs.next()) {
-
                     System.out.println("Email already registered!");
                     return false;
                 }
@@ -130,8 +141,10 @@ public class UserService {
 
                 insertPs.setString(1, name);
                 insertPs.setString(2, email);
-                insertPs.setString(3, password);
-                insertPs.setString(4, Role.MEMBER.name());
+                insertPs.setString(3, phone);
+                insertPs.setString(4, address);
+                insertPs.setString(5, password);
+                insertPs.setString(6, Role.MEMBER.name());
 
                 insertPs.executeUpdate();
 
@@ -141,13 +154,8 @@ public class UserService {
 
                         int userId = keys.getInt(1);
 
-                        System.out.println(
-                                "Account created successfully!"
-                        );
-
-                        System.out.println(
-                                "Your User ID is: " + userId
-                        );
+                        System.out.println("Account created successfully!");
+                        System.out.println("Your User ID is: " + userId);
                     }
                 }
 
@@ -215,13 +223,17 @@ public class UserService {
                     return null;
                 }
 
+
                 User user = new User(
                         rs.getInt("user_id"),
                         rs.getString("name"),
                         rs.getString("email"),
+                        rs.getString("phone"),
+                        rs.getString("address"),
                         rs.getString("password"),
                         Role.valueOf(rs.getString("role"))
                 );
+
 
                 System.out.println("Login successful!");
 

@@ -5,12 +5,27 @@ public class User {
     private int userId;
     private String name;
     private String email;
+    private String phone;
+    private String address;
     private String password;
     private Role role;
-    public User(int userId, String name, String email, String password, Role role) {
+
+    public User(int userId, String name, String email,
+                String password, Role role) {
+
+        this(userId, name, email, null, null, password, role);
+    }
+
+
+    public User(int userId, String name, String email,
+                String phone, String address,
+                String password, Role role) {
+
         this.userId = userId;
         this.name = name;
         this.email = email;
+        this.phone = phone;
+        this.address = address;
         this.password = password;
         this.role = role;
     }
@@ -23,6 +38,8 @@ public class User {
     public String getEmail() {
         return email;
     }
+    public String getPhone() {return phone;}
+    public String getAddress() {return address;}
     public String getPassword() {
         return password;
     }
