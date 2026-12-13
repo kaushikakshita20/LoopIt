@@ -478,6 +478,13 @@ public class ResourceService {
     }
     // Display resources using generic collection manager
     public void displayResources(List<Resource> resources) {
-        CollectionManager.displayItems(resources);
+
+        if (resources == null || resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return;
+        }
+        for (Resource resource : resources) {
+            displayResource(resource);
+        }
     }
 }

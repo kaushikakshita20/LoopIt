@@ -90,6 +90,25 @@ public class MemberDashboard {
                             case 3:
                                 showFreeResources();
                                 break;
+                            case 4:
+                                showPaidResources();
+                                break;
+
+                            case 5:
+                                showDistinctCategories();
+                                break;
+
+                            case 6:
+                                showTopFiveResources();
+                                break;
+
+                            case 7:
+                                showResourceNames();
+                                break;
+
+                            case 8:
+                                showTotalPotentialRentalValue();
+                                break;
 
                             case 9:
                                 showCategoryWiseCount();
@@ -217,27 +236,88 @@ public class MemberDashboard {
 
                     break;
                 }
-                case 4:
-                    showPaidResources();
+                case 4: {
+                    System.out.println("\n--- BORROW A RESOURCE ---");
+                    resourceService.viewResources();
+                    System.out.print("Enter Resource ID to borrow: ");
+                    try {
+                        int resourceId = Integer.parseInt(sc.nextLine());
+                        bookingService.requestBorrow(user, resourceId);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid Resource ID!");
+                    }
                     break;
-                case 5:
-                    showDistinctCategories();
+                }
+
+                case 5: {
+                    System.out.println("\n--- RETURN A RESOURCE ---");
+                    bookingService.viewActiveBookings(user);
+                    System.out.print("Enter Booking ID to return: ");
+                    try {
+                        int bookingId = Integer.parseInt(sc.nextLine());
+                        bookingService.returnResource(bookingId, user);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid Booking ID!");
+                    }
                     break;
+                }
                 case 6:
-                    showTopFiveResources();
+                    bookingService.viewBorrowingHistory(user);
                     break;
-                case 7:
-                    showResourceNames();
+                case 7: {
+                    System.out.println("\n========== SORT RESOURCES ==========");
+                    System.out.println("1. Sort by Name (A-Z)");
+                    System.out.println("2. Sort by Category");
+                    System.out.println("3. Sort by Name (Z-A)");
+                    System.out.println("4. Sort by Resource ID");
+                    System.out.print("Enter your choice: ");
+                    try {
+                        int sortChoice = Integer.parseInt(sc.nextLine());
+                        switch (sortChoice) {
+                            case 1:
+                                resourceService.displayResources(
+                                        resourceService.sortResourcesByName()
+                                );
+                                break;
+                            case 2:
+                                resourceService.displayResources(
+                                        resourceService.sortResourcesByCategory()
+                                );
+                                break;
+                            case 3:
+                                resourceService.displayResources(
+                                        resourceService.sortResourcesByNameDescending()
+                                );
+                                break;
+                            case 4:
+                                resourceService.displayResources(
+                                        resourceService.sortResourcesById()
+                                );
+                                break;
+                            default:
+                                System.out.println("Invalid sorting choice!");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid number!");
+                    }
                     break;
-                case 8:
-                    showTotalPotentialRentalValue();
+                }
+                case 8: {
+                    System.out.println("\n--- MY EARNINGS REPORT ---");
+                    reportManager.generateEarningsReport(
+                            user,
+                            bookingService.getAllBookings()
+                    );
                     break;
+                }
                 case 9:
-                    System.out.println("Logged out successfully!");
+                    System.out.println("Logging out...");
                     return;
+
                 default:
-                    System.out.println("Invalid choice!");
+                    System.out.println("Invalid choice! Please try again.");
             }
+
         }
     }
 
