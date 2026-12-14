@@ -18,52 +18,8 @@ import java.util.Locale;
 public class UserService {
 
     public UserService() {
-        createAdminIfNotExists();
+        // Admin account already exists in the database.
     }
-
-
-    private void createAdminIfNotExists() {
-
-        String checkQuery =
-                "SELECT user_id FROM users WHERE email = ?";
-
-        String insertQuery =
-                "INSERT INTO users (name, email, password, role) " +
-                        "VALUES (?, ?, ?, ?)";
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement checkPs = con.prepareStatement(checkQuery)) {
-
-            checkPs.setString(1, "admin@loopit.com");
-
-            try (ResultSet rs = checkPs.executeQuery()) {
-
-                if (!rs.next()) {
-
-                    try (PreparedStatement insertPs =
-                                 con.prepareStatement(insertQuery)) {
-
-                        insertPs.setString(1, "Loop It Admin");
-                        insertPs.setString(2, "admin@loopit.com");
-                        insertPs.setString(3, "Admin@123");
-                        insertPs.setString(4, Role.ADMIN.name());
-
-                        insertPs.executeUpdate();
-
-                        System.out.println(
-                                "Admin account created in database!"
-                        );
-                    }
-                }
-            }
-
-        } catch (SQLException e) {
-
-            System.out.println("Admin initialization failed!");
-            e.printStackTrace();
-        }
-    }
-
 
     public boolean register(String name, String email,
                             String phone, String address,
