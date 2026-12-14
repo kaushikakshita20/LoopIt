@@ -698,7 +698,14 @@ public class MemberDashboard {
         int totalBookings = bookingService.getUserBookingCount(user.getUserId());
         int activeBookings = bookingService.getUserActiveBookingCount(user.getUserId());
 
+        long resourcesLent = resourceService.getAllResources()
+                .stream()
+                .filter(resource -> resource != null)
+                .filter(resource -> resource.getOwnerId() == user.getUserId())
+                .count();
+
         System.out.println("Total Bookings: " + totalBookings);
         System.out.println("Active Borrowings: " + activeBookings);
+        System.out.println("Resources Listed: " + resourcesLent);
     }
 }
