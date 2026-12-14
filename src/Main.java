@@ -15,6 +15,9 @@ public class Main {
         UserService userService = new UserService();
         ResourceService resourceService = new ResourceService();
         ResourceFileService resourceFileService = new ResourceFileService();
+
+        resourceFileService.readExportedResources();
+        resourceFileService.importResources();
         WaitlistService waitlistService = new WaitlistService();
         BookingService bookingService = new BookingService(resourceService, waitlistService);
         while (true) {
