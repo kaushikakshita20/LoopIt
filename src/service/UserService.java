@@ -364,4 +364,83 @@ public class UserService {
             e.printStackTrace();
         }
     }
+    public boolean editProfile(User user, String name,
+                               String email, String phone,
+                               String address) {
+
+        if (name == null || email == null ||
+                phone == null || address == null ||
+                name.isBlank() || email.isBlank() ||
+                phone.isBlank() || address.isBlank()) {
+
+            System.out.println("All fields are required!");
+            return false;
+        }
+
+        name = name.trim();
+        email = email.trim().toLowerCase(Locale.ROOT);
+        phone = phone.trim();
+        address = address.trim();
+
+        if (!email.matches(
+                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+            System.out.println("Invalid email!");
+            return false;
+        }
+
+        if (!phone.matches("^\\+?[0-9]{10,15}$")) {
+            System.out.println("Invalid phone number!");
+            return false;
+        }
+
+        String checkQuery =
+                "SELECT user_id FROM users WHERE email = ? AND user_id <> ?";
+
+        String updateQuery =
+                "UPDATE users SET name = ?, email = ?, phone = ?, address = ? " +
+                        "WHERE user_id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement checkPs = con.prepareStatement(checkQuery)) {
+
+            checkPs.setString(1, email);
+            checkPs.setInt(2, user.getUserId());
+
+            try (ResultSet rs = checkPs.executeQuery()) {
+                if (rs.next()) {
+                    System.out.println("Email already registered!");
+                    return false;
+                }
+            }
+
+            try (PreparedStatement updatePs =
+                         con.prepareStatement(updateQuery)) {
+
+                updatePs.setString(1, name);
+                updatePs.setString(2, email);
+                updatePs.setString(3, phone);
+                updatePs.setString(4, address);
+                updatePs.setInt(5, user.getUserId());
+
+                int rows = updatePs.executeUpdate();
+
+                if (rows > 0) {
+                    user.setName(name);
+                    user.setEmail(email);
+                    user.setPhone(phone);
+                    user.setAddress(address);
+
+                    System.out.println("Profile updated successfully!");
+                    return true;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Profile update failed!");
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 }
