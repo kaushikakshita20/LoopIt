@@ -543,6 +543,28 @@ public class BookingService {
         return getBookingCount("SELECT COUNT(*) FROM bookings WHERE status = 'BORROWED' AND due_date < CURDATE()");
     }
 
+    public synchronized int getUserBookingCount(int userId) {
+
+        String sql = "SELECT COUNT(*) FROM bookings WHERE user_id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
     private int getBookingCount(String sql) {
 
         try (Connection con = DBConnection.getConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) {
