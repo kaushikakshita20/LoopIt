@@ -17,11 +17,16 @@ import java.util.stream.Collectors;
 public class MemberDashboard {
     private ResourceService resourceService;
     private BookingService bookingService;
+    private UserService userService;
     private ReportManager reportManager = new ReportManager();
-    public MemberDashboard(ResourceService resourceService, BookingService bookingService) {
+    public MemberDashboard(ResourceService resourceService,
+                           BookingService bookingService,
+                           UserService userService) {
         this.resourceService = resourceService;
         this.bookingService = bookingService;
+        this.userService = userService;
     }
+
     public void showDashboard(User user, Scanner sc) {
         while (true) {
             System.out.println("\n================================");
@@ -684,7 +689,9 @@ public class MemberDashboard {
                 case 2:
                     showActivityStatistics(user);
                     break;
-
+                case 3:
+                    editProfile(user, sc);
+                    break;
                 case 5:
                     return;
 
@@ -693,6 +700,26 @@ public class MemberDashboard {
             }
         }
     }
+
+    private void editProfile(User user, Scanner sc) {
+
+        System.out.println("\n========== EDIT PROFILE ==========");
+
+        System.out.print("Enter new name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter new email: ");
+        String email = sc.nextLine();
+
+        System.out.print("Enter new phone: ");
+        String phone = sc.nextLine();
+
+        System.out.print("Enter new address: ");
+        String address = sc.nextLine();
+
+        userService.editProfile(user, name, email, phone, address);
+    }
+
     private void showActivityStatistics(User user) {
         System.out.println("\n========== MY ACTIVITY STATISTICS ==========");
 
