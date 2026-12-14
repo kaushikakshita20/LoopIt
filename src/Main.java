@@ -71,7 +71,11 @@ public class Main {
                             );
                             dashboard.showDashboard(loggedInUser, sc);
                         } else {
-                            MemberDashboard dashboard = new MemberDashboard(resourceService, bookingService);
+                            MemberDashboard dashboard = new MemberDashboard(
+                                    resourceService,
+                                    bookingService,
+                                    userService
+                            );
                             dashboard.showDashboard(loggedInUser, sc);
                         }
                     }

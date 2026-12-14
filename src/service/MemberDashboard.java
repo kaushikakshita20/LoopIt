@@ -692,6 +692,9 @@ public class MemberDashboard {
                 case 3:
                     editProfile(user, sc);
                     break;
+                case 4:
+                    changePassword(user, sc);
+                    break;
                 case 5:
                     return;
 

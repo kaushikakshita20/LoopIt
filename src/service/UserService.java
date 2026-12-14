@@ -443,4 +443,54 @@ public class UserService {
 
         return false;
     }
+    public boolean changePassword(User user, String currentPassword,
+                                  String newPassword, String confirmPassword) {
+
+        if (currentPassword == null || newPassword == null ||
+                confirmPassword == null ||
+                currentPassword.isBlank() || newPassword.isBlank() ||
+                confirmPassword.isBlank()) {
+
+            System.out.println("All fields are required!");
+            return false;
+        }
+
+        if (!user.getPassword().equals(currentPassword)) {
+            System.out.println("Current password is incorrect!");
+            return false;
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            System.out.println("New passwords do not match!");
+            return false;
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            System.out.println("New password must be different!");
+            return false;
+        }
+
+        String query = "UPDATE users SET password = ? WHERE user_id = ?";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, newPassword);
+            ps.setInt(2, user.getUserId());
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                user.setPassword(newPassword);
+                System.out.println("Password changed successfully!");
+                return true;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Password change failed!");
+            e.printStackTrace();
+        }
+
+        return false;
+    }
 }

@@ -62,4 +62,8 @@ public class User {
         this.address = address;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
 }
