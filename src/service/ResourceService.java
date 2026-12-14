@@ -22,14 +22,11 @@ import service.ResourceFileService;
 
 public class ResourceService {
 
-    // MySQL AUTO_INCREMENT generates IDs
-    // This method is retained for compatibility with existing code
     public int generateResourceId() {
         return 0;
     }
 
 
-    // ADD RESOURCE
     public boolean addResource(Resource resource, User owner) {
 
         if (resource == null || owner == null) {
@@ -110,7 +107,6 @@ public class ResourceService {
     }
 
 
-    // VIEW ALL RESOURCES
     public void viewResources() {
 
         String query = "SELECT * FROM resources";
@@ -141,7 +137,6 @@ public class ResourceService {
     }
 
 
-    // GET RESOURCE BY ID
     public Resource getResourceById(int id) {
 
         String query =
@@ -168,7 +163,6 @@ public class ResourceService {
     }
 
 
-    // GET RESOURCES BY OWNER
     public List<Resource> getResourcesByOwner(int ownerId) {
 
         List<Resource> result = new ArrayList<>();
@@ -197,7 +191,6 @@ public class ResourceService {
     }
 
 
-    // SEARCH RESOURCE
     public List<Resource> searchResource(String keyword) {
 
         List<Resource> result = new ArrayList<>();
@@ -476,7 +469,7 @@ public class ResourceService {
                         + " | Deposit: Rs. " + resource.getSecurityDeposit()
         );
     }
-    // Display resources using generic collection manager
+
     public void displayResources(List<Resource> resources) {
 
         if (resources == null || resources.isEmpty()) {

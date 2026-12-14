@@ -21,7 +21,6 @@ public class UserService {
         createAdminIfNotExists();
     }
 
-    // ================= CREATE ADMIN =================
 
     private void createAdminIfNotExists() {
 
@@ -64,8 +63,6 @@ public class UserService {
             e.printStackTrace();
         }
     }
-
-    // ================= REGISTER =================
 
 
     public boolean register(String name, String email,
@@ -170,7 +167,6 @@ public class UserService {
         }
     }
 
-    // ================= LOGIN =================
 
     public User login(String email, String password) {
 
@@ -248,7 +244,6 @@ public class UserService {
         }
     }
 
-    // ================= VIEW ALL USERS =================
 
     public void viewAllUsers() {
 
@@ -287,11 +282,9 @@ public class UserService {
         }
     }
 
-    // ================= BLOCK USER =================
 
     public void blockUser(int userId) {
 
-        // Admin cannot block another admin
         String checkQuery =
                 "SELECT role, status FROM users WHERE user_id = ?";
 
@@ -351,7 +344,6 @@ public class UserService {
         }
     }
 
-    // ================= UNBLOCK USER =================
 
     public void unblockUser(int userId) {
 

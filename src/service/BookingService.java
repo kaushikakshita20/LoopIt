@@ -26,7 +26,6 @@ public class BookingService {
         bookingQueue.start();
     }
 
-    // ================= REQUEST BORROW =================
 
     public void requestBorrow(User borrower, int resourceId) {
 
@@ -52,7 +51,6 @@ public class BookingService {
         borrowResource(borrower, resourceId);
     }
 
-    // ================= BORROW RESOURCE =================
 
     public Booking borrowResource(User borrower, int resourceId) {
 
@@ -88,7 +86,7 @@ public class BookingService {
 
             try {
 
-                // Lock the resource row until the transaction finishes.
+
                 boolean available;
 
                 try (PreparedStatement ps = con.prepareStatement(sqlCheck)) {
@@ -114,7 +112,6 @@ public class BookingService {
                     return null;
                 }
 
-                // Update availability only if the resource is still available.
                 try (PreparedStatement ps = con.prepareStatement(sqlUpdate)) {
 
                     ps.setInt(1, resourceId);
@@ -129,7 +126,7 @@ public class BookingService {
                     }
                 }
 
-                // Insert the booking inside the same transaction.
+
                 int bookingId;
 
                 try (PreparedStatement ps = con.prepareStatement(sqlInsert, Statement.RETURN_GENERATED_KEYS)) {
@@ -152,7 +149,7 @@ public class BookingService {
                     }
                 }
 
-                // Commit availability update and booking insertion together.
+
                 con.commit();
 
                 resource.setAvailable(false);
@@ -183,7 +180,6 @@ public class BookingService {
         }
     }
 
-    // ================= RETURN RESOURCE =================
 
 
     public void returnResource(int bookingId, User borrower) {
@@ -239,7 +235,7 @@ public class BookingService {
                     }
                 }
 
-                // 3. Mark the existing booking as returned.
+
                 try (PreparedStatement ps = con.prepareStatement(sqlReturnBooking)) {
                     ps.setDate(1, Date.valueOf(LocalDate.now()));
                     ps.setInt(2, bookingId);
@@ -252,7 +248,7 @@ public class BookingService {
                     }
                 }
 
-                // 4. Fetch the first user in FIFO order and lock the waitlist row.
+
                 int waitlistId = -1;
 
                 try (PreparedStatement ps = con.prepareStatement(sqlFindNext)) {
@@ -272,7 +268,6 @@ public class BookingService {
                     }
                 }
 
-                // 5. If someone is waiting, create their booking.
                 if (nextUser != null) {
 
                     LocalDate today = LocalDate.now();
@@ -297,7 +292,6 @@ public class BookingService {
                         }
                     }
 
-                    // 6. Remove the promoted user from the waitlist.
                     try (PreparedStatement ps = con.prepareStatement(sqlDeleteWaitlist)) {
                         ps.setInt(1, waitlistId);
 
@@ -307,14 +301,12 @@ public class BookingService {
                     }
                 }
 
-                // 7. Keep unavailable if allocated; otherwise make available.
                 try (PreparedStatement ps = con.prepareStatement(sqlUpdateAvailability)) {
                     ps.setBoolean(1, nextUser == null);
                     ps.setInt(2, resourceId);
                     ps.executeUpdate();
                 }
 
-                // 8. Commit all changes together.
                 con.commit();
 
             } catch (SQLException e) {
@@ -325,7 +317,7 @@ public class BookingService {
                 con.setAutoCommit(true);
             }
 
-            // Update the in-memory resource after successful commit.
+
             Resource resource = resourceService.getResourceById(resourceId);
 
             if (resource != null) {
@@ -348,7 +340,7 @@ public class BookingService {
     }
 
 
-    // ================= UPDATE RESOURCE AVAILABILITY =================
+
 
     private void setResourceAvailability(int resourceId, boolean available) {
 
@@ -372,7 +364,6 @@ public class BookingService {
         }
     }
 
-    // ================= GET BOOKING BY ID =================
 
     private Booking getBookingById(int bookingId) {
 
@@ -403,7 +394,7 @@ public class BookingService {
         return null;
     }
 
-    // ================= GET USER BY ID =================
+
 
     private User getUserById(int userId) {
 
@@ -427,7 +418,7 @@ public class BookingService {
         return null;
     }
 
-    // ================= VIEW ALL BOOKINGS =================
+
 
     public synchronized void viewBookings() {
 
@@ -443,7 +434,6 @@ public class BookingService {
         }
     }
 
-    // ================= OVERDUE BOOKINGS =================
 
     public synchronized void viewOverdueBookings() {
 
@@ -463,7 +453,6 @@ public class BookingService {
         }
     }
 
-    // ================= ACTIVE BOOKINGS =================
 
     public synchronized void viewActiveBookings(User borrower) {
 
@@ -499,8 +488,6 @@ public class BookingService {
             System.out.println("You have no active bookings.");
         }
     }
-
-    // ================= BORROWING HISTORY =================
 
     public synchronized void viewBorrowingHistory(User borrower) {
 
@@ -539,7 +526,6 @@ public class BookingService {
         }
     }
 
-    // ================= BOOKING COUNTS =================
 
     public synchronized int getTotalBookingCount() {
         return getBookingCount("SELECT COUNT(*) FROM bookings");
@@ -572,7 +558,6 @@ public class BookingService {
         return 0;
     }
 
-    // ================= GET ALL BOOKINGS =================
 
     public synchronized List<Booking> getAllBookings() {
 
@@ -599,8 +584,6 @@ public class BookingService {
 
         return bookings;
     }
-
-    // ================= SHUTDOWN QUEUE =================
 
     public void shutdownBookingQueue() {
 

@@ -340,11 +340,9 @@ public class MemberDashboard {
 
         List<Resource> availableResources = resources.stream()
 
-                // Keep only available resources
                 .filter(resource -> resource != null)
                 .filter(Resource::isAvailable)
 
-                // Sort resources alphabetically
                 .sorted(Comparator.comparing(
                         Resource::getName,
                         Comparator.nullsLast(
@@ -359,7 +357,6 @@ public class MemberDashboard {
             return;
         }
 
-        // Display resources
         availableResources.forEach(resource ->
                 System.out.println(
                         "ID: " + resource.getResourceId()
@@ -385,18 +382,14 @@ public class MemberDashboard {
         System.out.println("\n--- FREE RESOURCES ---");
 
         List<Resource> freeResources = resources.stream()
-
-                // Ignore null resources
                 .filter(resource -> resource != null)
 
-                // Keep only FREE resources
                 .filter(resource ->
                         resource.getBorrowingType() != null
                                 && resource.getBorrowingType()
                                 .equalsIgnoreCase("FREE")
                 )
 
-                // Sort alphabetically
                 .sorted(Comparator.comparing(
                         Resource::getName,
                         Comparator.nullsLast(
@@ -437,17 +430,14 @@ public class MemberDashboard {
 
         List<Resource> paidResources = resources.stream()
 
-                // Ignore null resources
                 .filter(resource -> resource != null)
 
-                // Select only PAID resources
                 .filter(resource ->
                         resource.getBorrowingType() != null
                                 && resource.getBorrowingType()
                                 .equalsIgnoreCase("PAID")
                 )
 
-                // Sort by price per day
                 .sorted(Comparator.comparingDouble(
                         Resource::getPricePerDay
                 ))
@@ -485,19 +475,14 @@ public class MemberDashboard {
 
         List<String> categories = resources.stream()
 
-                // Ignore null resources
                 .filter(resource -> resource != null)
 
-                // Extract category from each Resource object
                 .map(Resource::getCategory)
 
-                // Ignore null and blank categories
                 .filter(category -> category != null && !category.isBlank())
 
-                // Remove duplicate categories
                 .map(String::trim).distinct()
 
-                // Sort alphabetically
                 .sorted(String.CASE_INSENSITIVE_ORDER).collect(Collectors.toList());
         if (categories.isEmpty()) {
             System.out.println("No categories found.");

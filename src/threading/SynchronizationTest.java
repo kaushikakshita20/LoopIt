@@ -15,12 +15,11 @@ public class SynchronizationTest {
         ResourceService resourceService = new ResourceService();
         WaitlistService waitlistService = new WaitlistService();
 
-        // Creating resource owner
+
         User owner = new User(
                 1, "Owner", "owner@gmail.com", "123", null
         );
 
-        // Creating two borrowers
         User userA = new User(
                 2, "User A", "a@gmail.com", "123", null
         );
@@ -29,7 +28,6 @@ public class SynchronizationTest {
                 3, "User B", "b@gmail.com", "123", null
         );
 
-        // Creating one shared resource
         Resource resource = new Resource(
                 101,
                 "Scientific Calculator",
@@ -44,7 +42,6 @@ public class SynchronizationTest {
         BookingService bookingService =
                 new BookingService(resourceService, waitlistService);
 
-        // Both threads wait for the same starting signal
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
 
@@ -86,10 +83,9 @@ public class SynchronizationTest {
         threadA.start();
         threadB.start();
 
-        // Wait until both threads are ready
         ready.await();
 
-        // Release both threads together
+
         start.countDown();
 
         threadA.join();
