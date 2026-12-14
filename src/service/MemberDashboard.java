@@ -720,6 +720,27 @@ public class MemberDashboard {
         userService.editProfile(user, name, email, phone, address);
     }
 
+    private void changePassword(User user, Scanner sc) {
+
+        System.out.println("\n========== CHANGE PASSWORD ==========");
+
+        System.out.print("Enter current password: ");
+        String currentPassword = sc.nextLine();
+
+        System.out.print("Enter new password: ");
+        String newPassword = sc.nextLine();
+
+        System.out.print("Confirm new password: ");
+        String confirmPassword = sc.nextLine();
+
+        userService.changePassword(
+                user,
+                currentPassword,
+                newPassword,
+                confirmPassword
+        );
+    }
+
     private void showActivityStatistics(User user) {
         System.out.println("\n========== MY ACTIVITY STATISTICS ==========");
 
