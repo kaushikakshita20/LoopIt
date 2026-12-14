@@ -37,7 +37,8 @@ public class MemberDashboard {
             System.out.println("6. My Borrowing History");
             System.out.println("7. Sort Resources");
             System.out.println("8. View My Earnings Report");
-            System.out.println("9. Logout");
+            System.out.println("9. My Profile");
+            System.out.println("10. Logout");
             System.out.println("================================");
             System.out.print("Enter your choice: ");
             int choice;
@@ -311,6 +312,10 @@ public class MemberDashboard {
                     break;
                 }
                 case 9:
+                    showProfile(user);
+                    break;
+
+                case 10:
                     System.out.println("Logging out...");
                     return;
 
@@ -659,5 +664,17 @@ public class MemberDashboard {
             System.out.println("Currently, no resources are available.");
         }
     }
+    private void showProfile(User user) {
 
+        System.out.println("\n========== MY PROFILE ==========");
+
+        System.out.println("Member ID : " + user.getUserId());
+        System.out.println("Name      : " + user.getName());
+        System.out.println("Email     : " + user.getEmail());
+        System.out.println("Phone     : " + user.getPhone());
+        System.out.println("Address   : " + user.getAddress());
+        System.out.println("Role      : " + user.getRole());
+
+        System.out.println("================================");
+    }
 }
