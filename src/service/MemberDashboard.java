@@ -312,7 +312,7 @@ public class MemberDashboard {
                     break;
                 }
                 case 9:
-                    showProfile(user);
+                    showProfile(user,sc);
                     break;
 
                 case 10:
@@ -649,17 +649,56 @@ public class MemberDashboard {
             System.out.println("Currently, no resources are available.");
         }
     }
-    private void showProfile(User user) {
+    private void showProfile(User user,Scanner sc) {
 
-        System.out.println("\n========== MY PROFILE ==========");
+        while (true) {
+            System.out.println("\n========== MY PROFILE ==========");
+            System.out.println("1. View Personal Information");
+            System.out.println("2. My Activity Statistics");
+            System.out.println("3. Edit Profile");
+            System.out.println("4. Change Password");
+            System.out.println("5. Back to Dashboard");
 
-        System.out.println("Member ID : " + user.getUserId());
-        System.out.println("Name      : " + user.getName());
-        System.out.println("Email     : " + user.getEmail());
-        System.out.println("Phone     : " + user.getPhone());
-        System.out.println("Address   : " + user.getAddress());
-        System.out.println("Role      : " + user.getRole());
+            System.out.print("Enter your choice: ");
 
-        System.out.println("================================");
+            int choice;
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice!");
+                continue;
+            }
+
+            switch (choice) {
+                case 1:
+                    System.out.println("\n--- PERSONAL INFORMATION ---");
+                    System.out.println("Member ID : " + user.getUserId());
+                    System.out.println("Name      : " + user.getName());
+                    System.out.println("Email     : " + user.getEmail());
+                    System.out.println("Phone     : " + user.getPhone());
+                    System.out.println("Address   : " + user.getAddress());
+                    System.out.println("Role      : " + user.getRole());
+                    break;
+
+                case 2:
+                    showActivityStatistics(user);
+                    break;
+
+                case 5:
+                    return;
+
+                default:
+                    System.out.println("This option is not implemented yet.");
+            }
+        }
+    }
+    private void showActivityStatistics(User user) {
+        System.out.println("\n========== MY ACTIVITY STATISTICS ==========");
+
+        int totalBookings = bookingService.getUserBookingCount(user.getUserId());
+        int activeBookings = bookingService.getUserActiveBookingCount(user.getUserId());
+
+        System.out.println("Total Bookings: " + totalBookings);
+        System.out.println("Active Borrowings: " + activeBookings);
     }
 }

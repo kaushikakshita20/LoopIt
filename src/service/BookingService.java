@@ -565,6 +565,28 @@ public class BookingService {
         return 0;
     }
 
+    public synchronized int getUserActiveBookingCount(int userId) {
+
+        String sql = "SELECT COUNT(*) FROM bookings WHERE user_id = ? AND status = 'BORROWED'";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
+
     private int getBookingCount(String sql) {
 
         try (Connection con = DBConnection.getConnection(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) {
