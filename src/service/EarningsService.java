@@ -53,4 +53,33 @@ public class EarningsService {
 
         System.out.println("Total Earnings: Rs. " + totalEarnings);
     }
+    public double calculateTotalEarnings(User lender, List<Booking> bookings) {
+
+        double totalEarnings = 0;
+
+        for (Booking booking : bookings) {
+
+            Resource resource = booking.getResource();
+
+            if (resource != null
+                    && resource.getOwnerId() == lender.getUserId()
+                    && "PAID".equalsIgnoreCase(resource.getBorrowingType())
+                    && booking.getStatus() == BookingStatus.RETURNED
+                    && booking.getReturnDate() != null) {
+
+                long days = ChronoUnit.DAYS.between(
+                        booking.getBorrowDate(),
+                        booking.getReturnDate()
+                );
+
+                if (days < 1) {
+                    days = 1;
+                }
+
+                totalEarnings += resource.getPricePerDay() * days;
+            }
+        }
+
+        return totalEarnings;
+    }
 }

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+
 public class MemberDashboard {
     private ResourceService resourceService;
     private BookingService bookingService;
@@ -704,8 +705,12 @@ public class MemberDashboard {
                 .filter(resource -> resource.getOwnerId() == user.getUserId())
                 .count();
 
+        double totalEarnings = new EarningsService()
+                .calculateTotalEarnings(user, bookingService.getAllBookings());
+
         System.out.println("Total Bookings: " + totalBookings);
         System.out.println("Active Borrowings: " + activeBookings);
         System.out.println("Resources Listed: " + resourcesLent);
+        System.out.println("Total Earnings: Rs. " + totalEarnings);
     }
 }
