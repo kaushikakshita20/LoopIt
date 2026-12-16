@@ -107,27 +107,43 @@ public class ResourceService {
     }
 
 
+
+
+    // VIEW ALL RESOURCES USING GENERICS
     public void viewResources() {
 
         String query = "SELECT * FROM resources";
+
+        CollectionManager<Resource> resourceManager =
+                new CollectionManager<>();
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
 
-            boolean found = false;
-
             while (rs.next()) {
-
-                found = true;
 
                 Resource resource = extractResource(rs);
 
-                displayResource(resource);
+                // Store Resource objects using Generics
+                resourceManager.addItem(resource);
             }
 
-            if (!found) {
+            // Retrieve all stored resources
+            List<Resource> resources = resourceManager.getItems();
+
+            if (resources.isEmpty()) {
                 System.out.println("No resources available.");
+                return;
+            }
+
+            // Sort resources using Comparable
+            List<Resource> sortedResources =
+                    CollectionManager.sortItems(resources);
+
+            // Display sorted resources
+            for (Resource resource : sortedResources) {
+                displayResource(resource);
             }
 
         } catch (SQLException e) {
@@ -135,6 +151,8 @@ public class ResourceService {
             e.printStackTrace();
         }
     }
+
+
 
 
     public Resource getResourceById(int id) {
